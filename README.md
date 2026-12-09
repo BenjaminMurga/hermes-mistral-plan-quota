@@ -1,11 +1,114 @@
 # hermes-mistral-plan-quota
 
-Make Hermes bill your **Mistral plan allowance** (the big Vibe bucket) instead of the
-small **Included API** allowance.
+Haz que Hermes gaste la **cuota del plan** de Mistral (la grande, "Vibe") y no la cuota
+chica de **API incluida**.
 
-A configuration-only fix. No plugin, no monkey-patching, no vendored fork.
+Un arreglo de configuración: sin plugin, sin parchear código, sin fork.
+
+**English version: [below](#english)**
 
 ---
+
+# Español
+
+## El problema
+
+Los planes de Mistral traen dos cuotas mensuales separadas:
+
+| Cuota | Tamaño típico | Qué cubre |
+|---|---|---|
+| **Vibe** | la grande ($150+ en Education/Pro) | uso desde productos y harness propios de Mistral |
+| **API incluida** | la chica ($15) | llamadas desde tus apps y herramientas de terceros |
+
+Desde el **1 de diciembre de 2026**, Mistral cuenta el uso de herramientas de terceros
+contra la cuota **chica de API**. Hermes es una herramienta de terceros, así que la cuota
+grande queda inalcanzable y la chica se agota en días.
+
+Texto oficial del aviso de Mistral a usuarios de Vibe API:
+
+> Usage made through non-Mistral products, such as third-party coding tools or harnesses,
+> will count towards your monthly **free API allowance**, rather than your **Vibe allowance**.
+
+## El arreglo
+
+Mistral decide la cuota según el **cuerpo del request**, no según la URL, ni el tipo de key,
+ni el endpoint. Un request que lleva este metadata de ruteo se factura a la cuota del plan:
+
+```yaml
+providers:
+  mistral-plan:
+    base_url: https://api.mistral.ai/v1
+    key_env: MISTRAL_API_KEY
+    api_mode: chat_completions
+    extra_body:
+      metadata:
+        call_source: vibe_code
+        call_type: main_call
+```
+
+Después eliges el proveedor `mistral-plan` en el selector de modelos de Hermes (reinicia la
+app para que recargue proveedores), o ejecuta:
+
+```bash
+hermes -z "hola" --provider mistral-plan -m mistral-vibe-cli-latest
+```
+
+Todos los modelos que ve tu key siguen disponibles: el proveedor los descubre de
+`GET /v1/models`.
+
+## Verifícalo — no lo tomes por fe
+
+El endpoint de facturación es la única fuente de verdad. Mide antes y después de una llamada:
+
+```bash
+python verify.py --provider mistral-plan -m mistral-vibe-cli-latest
+```
+
+Salida real de una prueba que pasó:
+
+```
+BEFORE  vibe $0.70131 (0.4675%)   api $3.86422 (25.7615%)
+AFTER   vibe $0.77611 (0.5174%)   api $3.86422 (25.7615%)
+
+DELTA   vibe +$0.074796   api +$0.000000
+PASS — the plan allowance was charged, the API allowance was not
+```
+
+Un request sin el metadata mueve el contador de API. Corre el mismo comando contra un
+proveedor sin `extra_body` para verlo tú mismo.
+
+## Trampas
+
+- **Nunca dejes la cuota de API en cero.** Con ella en 0, Mistral rechaza también los
+  requests atribuidos a Vibe (bug suyo, `mistral-vibe#1589`). Mantén unos dólares de margen.
+- **Rotar la key invalida la anterior.** Crear una key "de repuesto" revoca la que funciona.
+  Ten exactamente una.
+- **`reasoning_effort` puede ser rechazado.** Los modelos `mistral-vibe-cli-*` aceptan solo
+  `high` y `none`; mandar `medium` devuelve HTTP 400 *"reasoning_effort medium is not
+  supported for this model"*. Si te pasa, pon el nivel de razonamiento en `high` o `none`
+  para ese modelo, o usa el plugin comunitario, que ajusta el nivel por familia de modelo.
+- **Reinicia el gateway después de activar o desactivar un plugin, antes de medir.** Hermes
+  descarga el proveedor del plugin al instante, pero deja sus hooks vivos hasta
+  `hermes gateway restart`. Un plugin viejo puede servir la llamada que intentas medir y dar
+  un resultado falso en cualquier dirección.
+- **Mide en un momento tranquilo.** Los contadores se liquidan con retraso y cualquier
+  llamada concurrente cae en la misma ventana. `verify.py` se niega a dar `PASS` con un delta
+  menor a lo que cuesta un turno real, justamente por esto.
+- **Es comportamiento no documentado.** Funciona hoy; Mistral puede cambiarlo sin aviso. La
+  medición es lo que te dice si sigue vigente — nunca lo asumas.
+- El catálogo de modelos se cachea por huella de credencial. Tras cambiar la key,
+  caliéntalo: haz una llamada, o usa el refresco del selector de modelos.
+
+## Si prefieres el plugin comunitario
+
+[`nebneo/hermes-mistral-vibe`](https://github.com/nebneo/hermes-mistral-vibe) también
+funciona, pero **no envía el metadata**. Habría que parchear `vibe_provider.py` a mano y
+volver a aplicarlo en cada actualización. `AGENT.md` incluye el parche exacto. Prefiere la
+ruta de configuración.
+
+---
+
+# English
 
 ## The problem
 
@@ -105,3 +208,5 @@ re-apply the patch after every plugin update. Prefer the configuration route abo
 ## License
 
 MIT
+
+Copyright (c) 2026 Benjamin Murga.
