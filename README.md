@@ -37,6 +37,8 @@ Texto oficial del aviso de Mistral a usuarios de Vibe API:
 
 ## El arreglo
 
+![El cuerpo del request decide qué cuota se cobra](docs/routing.svg)
+
 Mistral decide la cuota según el **cuerpo del request**, no según la URL, ni el tipo de key,
 ni el endpoint. Un request que lleva este metadata de ruteo se factura a la cuota del plan:
 
@@ -79,6 +81,8 @@ AFTER   vibe $0.77611 (0.5174%)   api $3.86422 (25.7615%)
 DELTA   vibe +$0.074796   api +$0.000000
 PASS — the plan allowance was charged, the API allowance was not
 ```
+
+![La misma llamada, dos destinos distintos: medido con /v1/billing/budget](docs/billing-delta.svg)
 
 Un request sin el metadata mueve el contador de API. Corre el mismo comando contra un
 proveedor sin `extra_body` para verlo tú mismo.
@@ -141,6 +145,8 @@ Official wording, from Mistral's notice to Vibe API users:
 
 ## The fix
 
+![The request body decides which allowance is charged](docs/routing.svg)
+
 Mistral decides the bucket from the **request body**, not from the URL, the key type or the
 endpoint. A request carrying this routing metadata is billed to the plan allowance:
 
@@ -184,8 +190,10 @@ DELTA   vibe +$0.074796   api +$0.000000
 PASS — the plan allowance was charged, the API allowance was not
 ```
 
-A request without the metadata moves the API counter instead. Run the same command
-against a provider without `extra_body` to see the difference for yourself.
+![The same call, two different destinations: measured with /v1/billing/budget](docs/billing-delta.svg)
+
+A request without the metadata moves the API counter instead. Run the same command against a
+provider without `extra_body` to see the difference for yourself.
 
 ## Pitfalls
 

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="440" viewBox="0 0 1240 440" role="img" aria-labelledby="t d">
+  <title id="t">The request body decides which allowance is charged</title>
+  <desc id="d">Hermes sends a chat completion to api.mistral.ai. When the body carries metadata call_source vibe_code, Mistral charges the large Vibe allowance; without it, the small Included API allowance.</desc>
+
+  <rect width="1240" height="440" rx="14" fill="#ffffff" stroke="#d0d7de"/>
+
+  <text x="40" y="52" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#1f2328">The request body decides which allowance is charged</text>
+  <text x="40" y="78" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#59636e">Same URL, same API key, same model. Only the body differs.</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#59636e"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <!-- stage 1: Hermes -->
+  <rect x="36" y="150" width="176" height="96" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="124" y="188" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1f2328">Hermes</text>
+  <text x="124" y="212" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#59636e">third-party harness</text>
+
+  <line x1="216" y1="198" x2="248" y2="198" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- stage 2: the request -->
+  <rect x="252" y="126" width="352" height="144" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="272" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#1f2328">POST api.mistral.ai/v1/chat/completions</text>
+  <line x1="272" y1="164" x2="584" y2="164" stroke="#d0d7de"/>
+  <text x="272" y="188" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#59636e">{</text>
+  <text x="272" y="208" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#4a5560">  "model": "mistral-vibe-cli-latest",</text>
+  <text x="272" y="228" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#1f2328" font-weight="600">  "metadata": { "call_source": "vibe_code" }</text>
+  <text x="272" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#4a5560">}</text>
+
+  <line x1="608" y1="198" x2="640" y2="198" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- stage 3: billing -->
+  <rect x="644" y="150" width="212" height="96" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="750" y="188" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1f2328">Mistral billing</text>
+  <text x="750" y="212" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#59636e">reads the body</text>
+
+  <!-- branches -->
+  <circle cx="860" cy="198" r="3.5" fill="#59636e"/>
+  <path d="M 862 198 C 878 198, 884 132, 900 132 L 944 132" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <path d="M 862 198 C 878 198, 884 264, 900 264 L 944 264" fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrowAmber)"/>
+
+  <!-- outcome: vibe -->
+  <rect x="944" y="84" width="264" height="96" rx="10" fill="#eafaf0" stroke="#16a34a"/>
+  <text x="964" y="116" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#14532d">Vibe allowance</text>
+  <text x="964" y="138" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#166534">the large one — $150+</text>
+  <text x="964" y="158" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#16a34a">charged when the metadata is present</text>
+
+  <!-- outcome: api -->
+  <rect x="944" y="216" width="264" height="96" rx="10" fill="#fff7ed" stroke="#b45309"/>
+  <text x="964" y="248" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#7c2d12">Included API allowance</text>
+  <text x="964" y="270" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#92400e">the small one — $15</text>
+  <text x="964" y="290" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#b45309">charged when it is absent</text>
+
+  <text x="40" y="382" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#4a5560">Mistral routes on the request body, not the URL, the key type or the endpoint. That is why a configuration-only change is enough.</text>
+  <text x="40" y="404" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#4a5560">Both counters come from the same account: GET /v1/billing/budget</text>
+</svg>
