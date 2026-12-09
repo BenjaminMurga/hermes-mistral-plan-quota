@@ -95,6 +95,11 @@ proveedor sin `extra_body` para verlo tú mismo.
   tiene el `extra_body` (`provider: mistral-plan`) y quítale su `base_url` y `key_env`
   propios. Un solo alias así puede haber consumido la cuota entera sin aparecer en ninguna
   pantalla.
+- **Los modelos de razonamiento necesitan la ruta de razonamiento.** No basta el metadata:
+  un modelo que razona (`deepseek-v4-1-flash-1017`, GLM-5.x) solo se factura al plan si el
+  request incluye `reasoning_effort`. Sin ese campo, el mismo modelo con el mismo metadata
+  cae en la cuota chica. Medido: sin el campo `api +$0.004390`; con `reasoning_effort: high`
+  `vibe +$0.000049, api +$0`.
 - **Nunca dejes la cuota de API en cero.** Con ella en 0, Mistral rechaza también los
   requests atribuidos a Vibe (bug suyo, `mistral-vibe#1589`). Mantén unos dólares de margen.
 - **Rotar la key invalida la anterior.** Crear una key "de repuesto" revoca la que funciona.
@@ -209,6 +214,11 @@ provider without `extra_body` to see the difference for yourself.
   alias at the provider that holds the `extra_body` (`provider: mistral-plan`) and remove
   its own `base_url` and `key_env`. A single such alias can consume the whole allowance
   without showing up on any screen.
+- **Reasoning models need the reasoning path.** The metadata alone is not enough: a reasoning
+  model (`deepseek-v4-1-flash-1017`, GLM-5.x) is only billed to the plan when the request
+  carries `reasoning_effort`. Without it, the same model with the same metadata lands in the
+  small allowance. Measured: without the field `api +$0.004390`; with `reasoning_effort: high`
+  `vibe +$0.000049, api +$0`.
 - **Never let the API allowance reach zero.** With it at 0, requests attributed to the Vibe
   bucket are rejected too (Mistral bug, `mistral-vibe#1589`). Keep a few dollars of headroom.
 - **Rotating your key invalidates the old one.** Creating a "spare" key revokes the
