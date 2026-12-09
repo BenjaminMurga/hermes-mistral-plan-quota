@@ -5,6 +5,12 @@ chica de **API incluida**.
 
 Un arreglo de configuración: sin plugin, sin parchear código, sin fork.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**Gratis y de código abierto.** Sin registro, sin cuenta, sin telemetría, sin versión de
+pago. Se usa, se copia y se modifica libremente bajo la licencia MIT — ver
+[LICENSE](LICENSE).
+
 **English version: [below](#english)**
 
 ---
@@ -109,6 +115,11 @@ ruta de configuración.
 ---
 
 # English
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**Free and open source.** No sign-up, no account, no telemetry, no paid tier. Use it, copy
+it and modify it freely under the MIT license — see [LICENSE](LICENSE).
 
 ## The problem
 
