@@ -1,0 +1,17 @@
+# Paste this under the top-level `providers:` key of $HERMES_HOME/config.yaml,
+# or apply it with the commands in AGENT.md.
+#
+# Everything else (models, auth, streaming) is discovered from GET /v1/models.
+
+providers:
+  mistral-plan:
+    base_url: https://api.mistral.ai/v1
+    key_env: MISTRAL_API_KEY
+    api_mode: chat_completions
+    extra_body:
+      metadata:
+        # These two fields are what move the request from the small Included API
+        # allowance to the plan (Vibe) allowance. Verified against
+        # /v1/billing/budget: the plan counter moves, the API counter stays flat.
+        call_source: vibe_code
+        call_type: main_call
