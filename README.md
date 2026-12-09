@@ -89,6 +89,12 @@ proveedor sin `extra_body` para verlo tú mismo.
 
 ## Trampas
 
+- **Revisa tus alias de modelo.** Un `model_alias` con `provider: custom` y
+  `base_url: https://api.mistral.ai/v1` **no** lleva el metadata: gasta la cuota chica en
+  silencio, aunque el proveedor esté bien configurado. Apunta cada alias al proveedor que
+  tiene el `extra_body` (`provider: mistral-plan`) y quítale su `base_url` y `key_env`
+  propios. Un solo alias así puede haber consumido la cuota entera sin aparecer en ninguna
+  pantalla.
 - **Nunca dejes la cuota de API en cero.** Con ella en 0, Mistral rechaza también los
   requests atribuidos a Vibe (bug suyo, `mistral-vibe#1589`). Mantén unos dólares de margen.
 - **Rotar la key invalida la anterior.** Crear una key "de repuesto" revoca la que funciona.
@@ -197,9 +203,14 @@ provider without `extra_body` to see the difference for yourself.
 
 ## Pitfalls
 
-- **Never let the API allowance reach zero.** With it at 0, requests attributed to the
-  Vibe bucket are rejected too (Mistral bug, `mistral-vibe#1589`). Keep a few dollars
-  of headroom.
+- **Audit your model aliases.** A `model_alias` with `provider: custom` and
+  `base_url: https://api.mistral.ai/v1` does **not** carry the metadata: it silently drains
+  the small allowance even when the provider itself is configured correctly. Point each
+  alias at the provider that holds the `extra_body` (`provider: mistral-plan`) and remove
+  its own `base_url` and `key_env`. A single such alias can consume the whole allowance
+  without showing up on any screen.
+- **Never let the API allowance reach zero.** With it at 0, requests attributed to the Vibe
+  bucket are rejected too (Mistral bug, `mistral-vibe#1589`). Keep a few dollars of headroom.
 - **Rotating your key invalidates the old one.** Creating a "spare" key revokes the
   working one. Keep exactly one.
 - **`reasoning_effort` can be rejected.** `mistral-vibe-cli-*` models accept only `high`

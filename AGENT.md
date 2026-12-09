@@ -61,7 +61,6 @@ ask them to add it to that file themselves rather than pasting it in chat.
 ## Step 3 — Apply the configuration fix (the primary route)
 
 This alone is enough. It is plain configuration and survives every update.
-
 ```bash
 hermes config set providers.mistral-plan.base_url https://api.mistral.ai/v1 --force
 hermes config set providers.mistral-plan.key_env MISTRAL_API_KEY --force
@@ -80,6 +79,37 @@ Notes that save you a debugging round:
 - The **running desktop app does not reload providers**. It needs a restart before
   `mistral-plan` appears in the picker. Say so instead of sending the user back to a
   selector that cannot show it yet.
+
+## Step 3b — Audit every existing Mistral alias (do not skip)
+
+A provider with `extra_body` does nothing for a **model alias** that carries its own
+`base_url`: the alias builds its own client and never sees the provider's metadata. Those
+aliases drain the small allowance silently, and they are usually already in the config.
+
+Find them:
+
+```bash
+rg -n -A4 "model_aliases:" "$HERMES_HOME/config.yaml"
+```
+
+For each alias whose `provider` is `custom` (or whose `base_url` is
+`https://api.mistral.ai/v1`), repoint it at the metadata provider and drop its own
+transport keys:
+
+```bash
+hermes config set model_aliases.<name>.provider mistral-plan --force
+hermes config unset model_aliases.<name>.base_url
+hermes config unset model_aliases.<name>.key_env
+```
+
+Verify by measuring one call through the alias, not through the provider:
+
+```bash
+python verify.py --prompt "Reply with exactly: OK"   # with -m <alias>
+```
+
+Real case: 881 turns had run through one such alias before anyone noticed, and the small
+allowance was gone.
 
 ## Step 4 — Install and patch the community plugin (optional, fully automatic)
 
